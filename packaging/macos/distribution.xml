@@ -11,6 +11,7 @@
     <choices-outline>
         <line choice="au"/>
         <line choice="vst3"/>
+        <line choice="aax"/>
     </choices-outline>
 
     <choice id="au" title="Audio Unit (AU)" start_selected="true"
@@ -23,6 +24,12 @@
         <pkg-ref id="com.mlivemix.mlivemix.vst3"/>
     </choice>
 
+    <choice id="aax" title="AAX (Pro Tools)" start_selected="true"
+            description="Para o Pro Tools. Instalado em /Library/Application Support/Avid/Audio/Plug-Ins.">
+        <pkg-ref id="com.mlivemix.mlivemix.aax"/>
+    </choice>
+
     <pkg-ref id="com.mlivemix.mlivemix.au" version="@VERSION@" onConclusion="none">MLiveMIX-au.pkg</pkg-ref>
     <pkg-ref id="com.mlivemix.mlivemix.vst3" version="@VERSION@" onConclusion="none">MLiveMIX-vst3.pkg</pkg-ref>
+    <pkg-ref id="com.mlivemix.mlivemix.aax" version="@VERSION@" onConclusion="none">MLiveMIX-aax.pkg</pkg-ref>
 </installer-gui-script>

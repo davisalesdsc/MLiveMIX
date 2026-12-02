@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the MLiveMIX macOS installer (.pkg) with AU and VST3 as selectable components.
+# Builds the MLiveMIX macOS installer (.pkg) with AU, VST3 and AAX as selectable components.
 #
 # Usage: packaging/macos/build_pkg.sh <artefacts/Release dir> <version> <output.pkg>
 #   e.g. packaging/macos/build_pkg.sh build/MLiveMIX_artefacts/Release 0.1.0 dist/MLiveMIX.pkg
@@ -55,6 +55,7 @@ build_component () {
 
 build_component au   "$ART/AU/MLiveMIX.component" "/Library/Audio/Plug-Ins/Components"
 build_component vst3 "$ART/VST3/MLiveMIX.vst3"   "/Library/Audio/Plug-Ins/VST3"
+build_component aax  "$ART/AAX/MLiveMIX.aaxplugin" "/Library/Application Support/Avid/Audio/Plug-Ins"
 
 sed "s/@VERSION@/$VERSION/g" "$HERE/distribution.xml" > "$WORK/distribution.xml"
 

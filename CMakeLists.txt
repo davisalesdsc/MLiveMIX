@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Universal binary (Apple Silicon + Intel)")
 
-project(MLiveMIX VERSION 0.3.0 LANGUAGES C CXX)
+project(MLiveMIX VERSION 0.4.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -33,6 +33,10 @@ set(MLIVEMIX_FORMATS VST3 Standalone)
 if(APPLE)
     list(APPEND MLIVEMIX_FORMATS AU)
 endif()
+# AAX (Pro Tools): macOS and Windows only. JUCE 8 bundles the AAX SDK (Avid: GPLv3 or Avid licence).
+if(APPLE OR WIN32)
+    list(APPEND MLIVEMIX_FORMATS AAX)
+endif()
 
 juce_add_plugin(MLiveMIX
     COMPANY_NAME "MLiveMIX"
@@ -48,6 +52,7 @@ juce_add_plugin(MLiveMIX
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
     VST3_CATEGORIES Fx Tools
+    AAX_CATEGORY Effect
     AU_MAIN_TYPE kAudioUnitType_Effect)
 
 set(MLIVEMIX_SOURCES

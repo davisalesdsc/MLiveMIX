@@ -126,7 +126,8 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           for bin in build/MLiveMIX_artefacts/Release/VST3/MLiveMIX.vst3/Contents/MacOS/MLiveMIX \
-                     build/MLiveMIX_artefacts/Release/AU/MLiveMIX.component/Contents/MacOS/MLiveMIX; do
+                     build/MLiveMIX_artefacts/Release/AU/MLiveMIX.component/Contents/MacOS/MLiveMIX \
+                     build/MLiveMIX_artefacts/Release/AAX/MLiveMIX.aaxplugin/Contents/MacOS/MLiveMIX; do
             for arch in x86_64 arm64; do
               # LC_BUILD_VERSION prints "minos X"; older targets (10.13) use LC_VERSION_MIN_MACOSX ("version X")
               minos=$(vtool -arch $arch -show-build "$bin" | awk '$1 == "minos" || $1 == "version" {print $2; exit}')
@@ -145,6 +146,7 @@ jobs:
         run: |
           codesign --force --deep --sign - build/MLiveMIX_artefacts/Release/AU/MLiveMIX.component
           codesign --force --deep --sign - build/MLiveMIX_artefacts/Release/VST3/MLiveMIX.vst3
+          codesign --force --deep --sign - build/MLiveMIX_artefacts/Release/AAX/MLiveMIX.aaxplugin
 
       - name: Build installer (.pkg)
         if: runner.os == 'macOS'
@@ -160,6 +162,7 @@ jobs:
           sudo installer -pkg "dist/MLiveMIX-$VERSION_LABEL-macOS.pkg" -target /
           test -d /Library/Audio/Plug-Ins/Components/MLiveMIX.component
           test -d /Library/Audio/Plug-Ins/VST3/MLiveMIX.vst3
+          test -d "/Library/Application Support/Avid/Audio/Plug-Ins/MLiveMIX.aaxplugin"
           pkgutil --pkgs | grep com.mlivemix.mlivemix
           codesign --verify --deep --strict /Library/Audio/Plug-Ins/Components/MLiveMIX.component
           killall -9 AudioComponentRegistrar || true
@@ -180,7 +183,7 @@ jobs:
         run: |
           NAME="MLiveMIX-$VERSION_LABEL-$RUNNER_OS"
           mkdir -p "dist/$NAME"
-          for f in AU/MLiveMIX.component VST3/MLiveMIX.vst3 VST/MLiveMIX.vst VST/MLiveMIX.dll VST/libMLiveMIX.so; do
+          for f in AU/MLiveMIX.component VST3/MLiveMIX.vst3 AAX/MLiveMIX.aaxplugin VST/MLiveMIX.vst VST/MLiveMIX.dll VST/libMLiveMIX.so; do
             src="build/MLiveMIX_artefacts/Release/$f"
             if [ -e "$src" ]; then cp -R "$src" "dist/$NAME/"; fi
           done
