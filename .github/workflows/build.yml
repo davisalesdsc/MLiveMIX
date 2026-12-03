@@ -13,8 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Built on an Intel runner: Xcode cross-compiles the arm64 slice fine (no Apple Silicon
+          # host needed to *build* a universal binary), and macos-15-intel never queues like the
+          # scarce macos-15 (arm64) runners do.
           - name: macOS (AU + VST3, Universal)
-            os: macos-15
+            os: macos-15-intel
           - name: Windows (VST3)
             os: windows-latest
           - name: Linux (VST3)
@@ -168,8 +171,10 @@ jobs:
           killall -9 AudioComponentRegistrar || true
           auval -v aufx Mlv1 Mlvm
 
-      # Load the INSTALLED plugins the way a DAW does (VST3 + AU), process audio, open the window
-      - name: Load installed plugins like a DAW (macOS Apple Silicon)
+      # Load the INSTALLED plugins the way a DAW does (VST3 + AU), process audio, open the window.
+      # This runs on the Intel runner that built them, so it only exercises the x86_64 slice
+      # natively; the arm64 slice is cross-compiled and not runtime-tested in this workflow.
+      - name: Load installed plugins like a DAW (macOS, native x86_64)
         if: runner.os == 'macOS'
         run: |
           uname -m; sw_vers -productVersion
@@ -205,9 +210,11 @@ jobs:
             dist/*.pkg
           if-no-files-found: error
 
-  # Install the released .pkg on an INTEL Mac and load both plugins like a DAW does
+  # Re-install the packaged .pkg on a second, clean Intel Mac and load both plugins like a DAW
+  # does. The primary build job (also Intel for now, see above) already does this once on the
+  # build runner itself; this catches anything that only breaks on a machine that didn't build it.
   mac-intel:
-    name: macOS Intel (install .pkg + load like a DAW)
+    name: macOS (install .pkg on a clean machine + load like a DAW)
     needs: build
     runs-on: macos-15-intel
     steps:
