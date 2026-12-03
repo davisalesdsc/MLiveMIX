@@ -281,9 +281,9 @@ jobs:
 
             | Sistema | Arquivo | O que é |
             |---|---|---|
-            | **macOS** (Apple Silicon + Intel) | `MLiveMIX-${{ env.TAG }}-macOS.pkg` | **Instalador** (AU + VST3) — recomendado |
+            | **macOS** (Apple Silicon + Intel) | `MLiveMIX-${{ env.TAG }}-macOS.pkg` | **Instalador** (AU + VST3 + AAX) — recomendado |
             | macOS | `MLiveMIX-${{ env.TAG }}-macOS.zip` | Plugins soltos, para instalar manualmente |
-            | Windows | `MLiveMIX-${{ env.TAG }}-Windows.zip` | VST3 |
+            | Windows | `MLiveMIX-${{ env.TAG }}-Windows.zip` | VST3 + AAX |
             | Linux | `MLiveMIX-${{ env.TAG }}-Linux.zip` | VST3 |
 
             ## Como usar
@@ -301,6 +301,15 @@ jobs:
             ```
             sudo installer -pkg ~/Downloads/MLiveMIX-${{ env.TAG }}-macOS.pkg -target /
             ```
+
+            ## Pro Tools (AAX)
+
+            O `.pkg` do macOS já instala o **AAX** em `/Library/Application Support/Avid/Audio/Plug-Ins`.
+            No Windows, copie `MLiveMIX.aaxplugin` (a pasta inteira) para
+            `C:\Program Files\Common Files\Avid\Audio\Plug-Ins`.
+
+            > O AAX desta versão **não tem a assinatura da Avid (PACE)**. O Pro Tools Developer carrega,
+            > mas o Pro Tools comum só mostra plugins AAX assinados.
 
             ## Instalar no Windows
 
