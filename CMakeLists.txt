@@ -26,6 +26,15 @@ else()
     FetchContent_MakeAvailable(JUCE)
 endif()
 
+# AAX: uses the SDK bundled inside JUCE by default. Point -DMLIVEMIX_AAX_SDK_PATH=/path/to/sdk
+# at an official download from developer.avid.com/aax to use a newer SDK instead (useful right
+# before a release, or for signing on your own machine with the PACE tools). Not downloaded or
+# committed here: the AAX SDK is under Avid's own licence and is not ours to redistribute.
+set(MLIVEMIX_AAX_SDK_PATH "" CACHE PATH "Path to an official AAX SDK download (optional)")
+if(MLIVEMIX_AAX_SDK_PATH AND (APPLE OR WIN32))
+    juce_set_aax_sdk_path("${MLIVEMIX_AAX_SDK_PATH}")
+endif()
+
 # The web page served to phones / browsers is embedded in the plugin
 juce_add_binary_data(MLiveMixWeb SOURCES Web/index.html)
 
