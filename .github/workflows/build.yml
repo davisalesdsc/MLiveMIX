@@ -123,6 +123,19 @@ jobs:
           echo "PROJECT_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "label=$LABEL version=$VERSION"
 
+      # .exe installer (Inno Setup, pre-installed on GitHub's windows-latest image):
+      # puts VST3 in Common Files\VST3 and AAX in Common Files\Avid\Audio\Plug-Ins.
+      - name: Build installer (.exe)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" `
+            "/DMyAppVersion=$env:VERSION_LABEL" `
+            "/DMyArtifactsDir=$pwd\build\MLiveMIX_artefacts\Release" `
+            "/DMyOutputDir=$pwd\dist" `
+            packaging\windows\installer.iss
+
       # Fails the build if the plugin would require a newer macOS than intended
       # (x86_64: 10.13; arm64: 11.0, the first macOS for Apple Silicon)
       - name: Check minimum macOS version
@@ -208,6 +221,7 @@ jobs:
           path: |
             dist/*.zip
             dist/*.pkg
+            dist/*.exe
           if-no-files-found: error
 
   # Re-install the packaged .pkg on a second, clean Intel Mac and load both plugins like a DAW
@@ -281,6 +295,7 @@ jobs:
           overwrite_files: true
           files: |
             dist/*.pkg
+            dist/*.exe
             dist/*.zip
           generate_release_notes: true
           body: |
@@ -290,7 +305,8 @@ jobs:
             |---|---|---|
             | **macOS** (Apple Silicon + Intel) | `MLiveMIX-${{ env.TAG }}-macOS.pkg` | **Instalador** (AU + VST3 + AAX) — recomendado |
             | macOS | `MLiveMIX-${{ env.TAG }}-macOS.zip` | Plugins soltos, para instalar manualmente |
-            | Windows | `MLiveMIX-${{ env.TAG }}-Windows.zip` | VST3 + AAX |
+            | **Windows** | `MLiveMIX-${{ env.TAG }}-Windows-Setup.exe` | **Instalador** (VST3 + AAX) — recomendado |
+            | Windows | `MLiveMIX-${{ env.TAG }}-Windows.zip` | Plugins soltos, para instalar manualmente |
             | Linux | `MLiveMIX-${{ env.TAG }}-Linux.zip` | VST3 |
 
             ## Como usar
@@ -320,8 +336,13 @@ jobs:
 
             ## Instalar no Windows
 
-            Copie `MLiveMIX.vst3` para `C:\Program Files\Common Files\VST3\` e peça para a DAW
-            procurar plugins novos (FL Studio: *Options → Manage plugins → Find plugins*).
+            Abra o `MLiveMIX-${{ env.TAG }}-Windows-Setup.exe` e siga o instalador (pede permissão de
+            administrador porque instala em Common Files). Ele deixa você escolher instalar só o VST3
+            ou VST3 + AAX. Depois, peça para a DAW procurar plugins novos (FL Studio: *Options → Manage
+            plugins → Find plugins*).
+
+            Prefere instalar manualmente? Copie `MLiveMIX.vst3` (do `.zip`) para
+            `C:\Program Files\Common Files\VST3\`.
 
             ## Instalar no Linux
 
