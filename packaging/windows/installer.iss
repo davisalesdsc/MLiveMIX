@@ -41,8 +41,7 @@ Name: "full"; Description: "Completo (VST3 + AAX)"; Languages: brazilianportugue
 Name: "full"; Description: "Full (VST3 + AAX)"; Languages: english
 Name: "compact"; Description: "Somente VST3"; Languages: brazilianportuguese
 Name: "compact"; Description: "VST3 only"; Languages: english
-Name: "custom"; Description: "Personalizado"; Languages: brazilianportuguese; Flags: iscustom
-Name: "custom"; Description: "Custom"; Languages: english; Flags: iscustom
+Name: "custom"; Description: "Personalizado / Custom"; Flags: iscustom
 
 [Components]
 Name: "vst3"; Description: "VST3 (qualquer DAW no Windows)"; Types: full compact custom; Flags: fixed; Languages: brazilianportuguese
